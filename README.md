@@ -75,6 +75,23 @@ npx skills add lizhian/auto-matt --skill auto-matt
 
 也可以在 Codex 中请 `$skill-installer` 从仓库 `lizhian/auto-matt` 安装 `skills/auto-matt`。
 
+## 在不同客户端使用 codex-plan
+
+[codex-plan](skills/codex-plan/SKILL.md) 将 Codex 的规划流程做成仅手动调用的通用 [Agent Skill](https://agentskills.io/specification)：先只读调查，再多轮对齐意图与实现，决策完备后输出紧凑的 Markdown 实施方案。文件权限由客户端控制。
+
+1. 安装技能：在终端运行 `npx skills add lizhian/auto-matt --skill codex-plan`，或把本仓库的 `skills/codex-plan/` 复制到目标项目的 `.agents/skills/`（客户端使用其他技能目录时，复制到它配置的目录）。
+2. 用客户端的入口调用技能，并附上任务描述。
+
+   - **Pi** · `/skill:codex-plan 为搜索功能增加按日期筛选`。[Pi 文档](https://docs.pi.dev/latest/skills)
+   - **Antigravity App / CLI** · `/codex-plan 为搜索功能增加按日期筛选`。[Antigravity 文档](https://antigravity.google/docs/skills)
+   - **Codex / T3 Code 的 Codex 会话** · `$codex-plan 为搜索功能增加按日期筛选`。[T3 Code 文档](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/composer.md#commands-and-skills)
+   - **Orca 桌面端** · 使用其中运行的 agent 的技能入口。例如运行 Pi 时用 `/skill:codex-plan`。[Orca 支持的 agents](https://orca.dev/docs/agents/supported)
+   - **没有技能入口的客户端** · 请 agent 读取 `.agents/skills/codex-plan/SKILL.md` 并按其中的流程规划。客户端无法访问文件时，把技能正文和任务描述一起发给它。
+
+3. 方案定稿后，发「按这份方案实施」开始改动。
+
+规划流程源自 [OpenAI Codex 的 Plan 模式模板](https://github.com/openai/codex/blob/afe555b9d3e95b4f58b247212565070f1555bc5d/codex-rs/collaboration-mode-templates/templates/plan.md)。
+
 ## 运行条件
 
 `auto-matt` 依赖已安装的 Matt 系列技能，从 `ask-matt` 开始选型分流，仅在代码实现、重构或缺陷修复等研发落地任务结束后汇总文档变更与代码改动统计，并按需调用 `retro` 复盘。复杂路线及依赖子 agent 的原技能（如 `implement-spec`、`code-review`、`improve-codebase-architecture`）需要宿主支持子 agent。[Matt Pocock 技能库](https://github.com/mattpocock/skills)
