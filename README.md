@@ -6,7 +6,7 @@
 - **前置入口接力**：如 `diagnosing-bugs`、`improve-codebase-architecture`、`wayfinder`、`code-review`，先完整执行原技能，再按产出自动衔接后续阶段或收尾。
 - **中段切入**：已携带现成方案、Spec 或票据时，跳过已完成阶段，直接切入路线选择、`to-tickets → implement-spec`、`implement` 或 `implement-spec`。
 - **端到端研发主流程**：经 `grill-with-docs` / `grill-me` 访谈定案并选定路线后自动推进：
-  - **快速**：主会话直接调用 `implement`（Matt 原生单会话路径）。
+  - **快速**：调用 `codex-plan`（跳过追问，直接生成开发计划），确认后由当前 agent 直接实现。
   - **普通**：`to-spec` → 主会话 `implement`。
   - **复杂**：`to-spec` → `to-tickets` → `implement-spec`（Matt 原生多会话路径）。
 
@@ -14,7 +14,7 @@
 
 ## 流程参考
 
-红色节点代表需用户在主对话中参与或确认的节点（各单技能或前置技能内的原生交互节点亦按原技能在主对话确认）；虚线代表可选衔接。图中凡标注技能名的节点均须严格调用对应 Matt 原技能。
+红色节点代表需用户在主对话中参与或确认的节点（各单技能或前置技能内的原生交互节点亦按原技能在主对话确认）；虚线代表可选衔接。图中凡标注技能名的节点均须调用对应技能（其中快速路线调用 `codex-plan` 时显式跳过其追问阶段）。
 
 ```mermaid
 flowchart TD
@@ -49,7 +49,8 @@ flowchart TD
 
     Recommend["共识确认后展示三条路线<br/>按影响面推荐并说明理由"] --> Route{"用户选择实施路线"}
 
-    Route -->|快速| Impl
+    Route -->|快速| FastPlan["调用 codex-plan<br/>（跳过追问，直接生成开发计划）"]
+    FastPlan --> FastImpl["当前 agent 按计划直接实现"]
     Route -->|普通| SpecNormal["调用 to-spec<br/>（确认 seams 后发布 Spec）"]
     SpecNormal --> Impl["主会话直接调用 implement"]
 
@@ -57,12 +58,13 @@ flowchart TD
     SpecComplex --> Tickets["调用 to-tickets<br/>（审阅切片后发布票据）"]
     Tickets --> Parallel["调用 implement-spec"]
 
+    FastImpl --> Report
     Impl --> Report
     Parallel --> Report
     Report(["研发落地总结<br/>汇报文档变更与代码改动统计<br/>按需调用 retro 复盘"])
 
     classDef user fill:#f8dcdc,stroke:#9d4848,color:#392121
-    class Start,WithDocs,InChat,Route,SpecNormal,SpecComplex,SpecCollapse,Tickets user
+    class Start,WithDocs,InChat,Route,FastPlan,SpecNormal,SpecComplex,SpecCollapse,Tickets user
 ```
 
 ## 安装
@@ -94,4 +96,4 @@ npx skills add lizhian/auto-matt --skill auto-matt
 
 ## 运行条件
 
-`auto-matt` 依赖已安装的 Matt 系列技能，从 `ask-matt` 开始选型分流，仅在代码实现、重构或缺陷修复等研发落地任务结束后汇总文档变更与代码改动统计，并按需调用 `retro` 复盘。复杂路线及依赖子 agent 的原技能（如 `implement-spec`、`code-review`、`improve-codebase-architecture`）需要宿主支持子 agent。[Matt Pocock 技能库](https://github.com/mattpocock/skills)
+`auto-matt` 依赖已安装的 Matt 系列技能，从 `ask-matt` 开始选型分流，仅在代码实现、重构或缺陷修复等研发落地任务结束后汇总文档变更与代码改动统计，并按需调用 `retro` 复盘。快速路线调用本仓库的 `codex-plan`（建议与 `auto-matt` 一并安装；未安装时会自动降级为紧凑开发计划输出）。复杂路线及依赖子 agent 的原技能（如 `implement-spec`、`code-review`、`improve-codebase-architecture`）需要宿主支持子 agent。[Matt Pocock 技能库](https://github.com/mattpocock/skills)
