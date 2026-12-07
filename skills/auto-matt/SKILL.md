@@ -1,7 +1,6 @@
 ---
 name: auto-matt
-description: 通用 Matt 系列技能编排器：通过 ask-matt 选用合适的单个或组合技能，并按序自动推进各环节。
-disable-model-invocation: true
+description: 通用 Matt 系列技能编排器：通过 ask-matt 选用合适的单个或组合技能，并按序自动推进各环节。仅在用户明确提到 auto-matt、$auto-matt 或 /auto-matt 时启用。
 ---
 
 # auto-matt
