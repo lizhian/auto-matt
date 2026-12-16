@@ -1,20 +1,20 @@
 # auto-matt
 
-围绕 Matt 系列技能的中文通用流程编排器（仅手动 `/auto-matt` 或 `$auto-matt` 触发，不占用常驻上下文）：通过 `ask-matt` 自动选用合适的单个或组合技能，并按序自动推进各环节，同时保持各原技能行为不变。[技能定义](skills/auto-matt/SKILL.md)
+[auto-matt](skills/auto-matt/SKILL.md) 是 Matt 系列技能的中文编排器。只有明确提到 `auto-matt`、`/auto-matt` 或 `$auto-matt` 时才启用。它通过 `ask-matt` 选择技能，自动衔接各环节，保留原技能的确认节点和交付要求。
 
-- **单技能直达**：适合可由单个 Matt 技能独立闭环的任务（如 `pr`、`triage`、`research`、`wizard`、`tdd` 等），直接调用并交付。
-- **前置入口接力**：如 `diagnosing-bugs`、`improve-codebase-architecture`、`wayfinder`、`code-review`，先完整执行原技能，再按产出自动衔接后续阶段或收尾。
-- **中段切入**：已携带现成方案、Spec 或票据时，跳过已完成阶段，直接切入路线选择、`to-tickets → implement-spec`、`implement` 或 `implement-spec`。
-- **端到端研发主流程**：经 `grill-with-docs` / `grill-me` 访谈定案并选定路线后自动推进：
-  - **快速**：调用 `codex-plan`（跳过追问，直接生成开发计划），确认后按计划实施与验证。
-  - **普通**：`to-spec` → `implement`。
-  - **复杂**：`to-spec` → `to-tickets` → `implement-spec`（Matt 原生多会话路径）。
+- **单技能直达**适用于一个技能就能完成的任务，例如用 `pr` 起草 PR 描述。
+- **前置入口接力**先调用 `diagnosing-bugs`、`code-review` 等技能，根据结果继续或收尾。
+- **中段切入**从已有方案、Spec 或票据继续，跳过已完成的环节。
+- **端到端研发**从访谈开始，已有共识时跳过。用户可指定路线，也可根据推荐选择。
+  - **快速路线**用 `codex-plan` 根据已有共识生成计划。用户看过当前完整方案并明确要求实施后，才开始修改和验证。
+  - **普通路线**依次调用 `to-spec` → `implement`。
+  - **复杂路线**依次调用 `to-spec` → `to-tickets` → `implement-spec`，也可在拆票后手动逐票推进。
 
 调用示例：`/auto-matt 搜索结果应保留项目的全局排名`、`/auto-matt 帮我写当前分支的 PR 描述`、`/auto-matt 按 #42 拆票并并行实现`。
 
 ## 流程参考
 
-红色节点代表需用户在主对话中参与或确认的节点（各单技能或前置技能内的原生交互节点亦按原技能在主对话确认）；虚线代表可选衔接。图中凡标注技能名的节点均须调用对应技能（其中快速路线调用 `codex-plan` 时显式跳过其追问阶段）。
+红色节点表示需要用户在主对话中参与或确认，虚线表示可选衔接。原技能的交互仍按其要求进行。中途补充约束时，保留原目标和已有成果，只复查受影响的部分。
 
 ```mermaid
 flowchart TD
@@ -47,24 +47,29 @@ flowchart TD
     WithDocs --> Recommend
     InChat --> Recommend
 
-    Recommend["共识确认后展示三条路线<br/>按影响面推荐并说明理由"] --> Route{"用户选择实施路线"}
+    Recommend["沿用已指定的路线<br/>未指定时展示三条路线并推荐"] --> Route{"用户选择的路线"}
 
-    Route -->|快速| FastPlan["调用 codex-plan<br/>（跳过追问，直接生成开发计划）"]
-    FastPlan --> FastImpl["按计划实施与验证"]
+    Route -->|快速| FastPlan["调用 codex-plan 只读规划<br/>未安装时直接在对话中规划"]
+    FastPlan --> FastGate{"用户看过当前完整方案后的回复"}
+    FastGate -->|认可或询问| ReadOnly["保持只读，按需解答"]
+    ReadOnly -.->|收到新指令| FastGate
+    FastGate -->|要求修订| FastPlan
+    FastGate -->|明确要求实施| FastImpl["按计划实施与验证"]
     Route -->|普通| SpecNormal["调用 to-spec<br/>（确认 seams 后发布 Spec）"]
     SpecNormal --> Impl["调用 implement"]
 
     Route -->|复杂| SpecComplex["调用 to-spec<br/>（确认 seams 后发布 Spec）"]
     SpecComplex --> Tickets["调用 to-tickets<br/>（审阅切片后发布票据）"]
     Tickets --> Parallel["调用 implement-spec"]
+    Tickets -.->|用户选择手动推进| Manual["交接票据，按依赖顺序逐票调用 implement"]
 
     FastImpl --> Report
     Impl --> Report
     Parallel --> Report
-    Report(["研发落地总结<br/>汇报文档变更与代码改动统计<br/>按需调用 retro 复盘"])
+    Report(["逐项汇报验收结果和缺口<br/>汇总领域文档与本次代码改动<br/>按需调用 retro 复盘"])
 
     classDef user fill:#f8dcdc,stroke:#9d4848,color:#392121
-    class Start,WithDocs,InChat,Route,FastPlan,SpecNormal,SpecComplex,SpecCollapse,Tickets user
+    class Start,WithDocs,InChat,Route,FastGate,SpecNormal,SpecComplex,SpecCollapse,Tickets user
 ```
 
 ## 安装
@@ -79,7 +84,7 @@ npx skills add lizhian/auto-matt --skill auto-matt
 
 ## 在不同客户端使用 codex-plan
 
-[codex-plan](skills/codex-plan/SKILL.md) 将 Codex 的规划流程做成仅手动调用的通用 [Agent Skill](https://agentskills.io/specification)：先只读调查，再多轮对齐意图与实现，决策完备后输出紧凑的 Markdown 实施方案。文件权限由客户端控制。
+[codex-plan](skills/codex-plan/SKILL.md) 将 Codex 的只读规划流程封装成可手动调用的 [Agent Skill](https://agentskills.io/specification)。它先调查现状，只追问查不到且会实质改变方案的问题。计划说明目标、关键依据、交付物和边界，并为每个核心目标给出检查方法和通过条件。文件权限由客户端控制。
 
 1. 安装技能：在终端运行 `npx skills add lizhian/auto-matt --skill codex-plan`，或把本仓库的 `skills/codex-plan/` 复制到目标项目的 `.agents/skills/`（客户端使用其他技能目录时，复制到它配置的目录）。
 2. 用客户端的入口调用技能，并附上任务描述。
@@ -90,10 +95,14 @@ npx skills add lizhian/auto-matt --skill auto-matt
    - **Orca 桌面端** · 使用其中运行的 agent 的技能入口。例如运行 Pi 时用 `/skill:codex-plan`。[Orca 支持的 agents](https://orca.dev/docs/agents/supported)
    - **没有技能入口的客户端** · 请 agent 读取 `.agents/skills/codex-plan/SKILL.md` 并按其中的流程规划。客户端无法访问文件时，把技能正文和任务描述一起发给它。
 
-3. 方案定稿后，发「按这份方案实施」开始改动。
+3. 看过完整方案后，发「按这份方案实施」开始改动。「方案不错」只表示认可。若要求修订，先查看完整新版，再针对新版下达实施指令。
+
+**快速自检**　用「搜索结果应保留项目的全局排名」试跑。计划应覆盖单独搜到原第 12 名时仍显示第 12 名、清空搜索后恢复全部项目这两种情况。看到计划后回复「方案不错」，项目文件应保持不变。即使快速路线缺少 `codex-plan`，也应通过这项检查。
 
 规划流程源自 [OpenAI Codex 的 Plan 模式模板](https://github.com/openai/codex/blob/afe555b9d3e95b4f58b247212565070f1555bc5d/codex-rs/collaboration-mode-templates/templates/plan.md)。
 
 ## 运行条件
 
-`auto-matt` 依赖已安装的 Matt 系列技能，从 `ask-matt` 开始选型分流，仅在代码实现、重构或缺陷修复等研发落地任务结束后汇总文档变更与代码改动统计，并按需调用 `retro` 复盘。快速路线调用本仓库的 `codex-plan`（建议与 `auto-matt` 一并安装；未安装时会自动降级为紧凑开发计划输出）。各环节不限定单会话或单一 agent 执行，当前 agent 可按模型分工与宿主/项目协作规则自行决定直接实现或委派子 agent 协作；复杂路线及依赖子 agent 的原技能（如 `implement-spec`、`code-review`、`improve-codebase-architecture`）需要宿主支持子 agent。[Matt Pocock 技能库](https://github.com/mattpocock/skills)
+- 安装 [Matt 系列技能](https://github.com/mattpocock/skills)，从 `ask-matt` 开始选型。缺少必需技能时，暂停依赖它的环节并说明原因，其他独立任务继续。建议同时安装 `codex-plan`，未安装时快速路线仍可在对话中只读规划。
+- 各环节按原技能和宿主、项目的协作规则执行。`implement-spec`、`code-review`、`improve-codebase-architecture` 等技能需要宿主支持子 agent。
+- 交付时说明实际验证结果，以及未完成或未验证的部分和原因。有代码改动时另报领域文档变化和本次改动统计，按需调用 `retro` 复盘。
