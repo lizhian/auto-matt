@@ -16,6 +16,8 @@
 
 红色节点表示需要用户在主对话中参与或确认，虚线表示可选衔接。原技能的交互仍按其要求进行。中途补充约束时，保留原目标和已有成果，只复查受影响的部分。
 
+用户指定的范围和权限同样约束下游技能和子 agent。例如，要求「只讨论，不修改文件」时，访谈仍可澄清术语，但只在对话中记录结论，不写入词汇表或 ADR。
+
 ```mermaid
 flowchart TD
     Start(["用户描述任务<br/>仅输入命令时，请用户补充"]) --> Classify{"主 agent 调用 ask-matt<br/>选用单个或组合技能并规划路径"}
@@ -66,7 +68,7 @@ flowchart TD
     FastImpl --> Report
     Impl --> Report
     Parallel --> Report
-    Report(["逐项汇报验收结果和缺口<br/>汇总领域文档与本次代码改动<br/>按需调用 retro 复盘"])
+    Report(["逐项汇报验收结果和缺口<br/>统计本次改动，按需说明领域文档变化<br/>按需调用 retro 复盘"])
 
     classDef user fill:#f8dcdc,stroke:#9d4848,color:#392121
     class Start,WithDocs,InChat,Route,FastGate,SpecNormal,SpecComplex,SpecCollapse,Tickets user
@@ -103,6 +105,7 @@ npx skills add lizhian/auto-matt --skill auto-matt
 
 ## 运行条件
 
-- 安装 [Matt 系列技能](https://github.com/mattpocock/skills)，从 `ask-matt` 开始选型。缺少必需技能时，暂停依赖它的环节并说明原因，其他独立任务继续。建议同时安装 `codex-plan`，未安装时快速路线仍可在对话中只读规划。
+- 安装 [Matt 系列技能](https://github.com/mattpocock/skills)，从 `ask-matt` 开始选型。建议同时安装 `codex-plan`，未安装时快速路线仍可在对话中只读规划。
 - 各环节按原技能和宿主、项目的协作规则执行。`implement-spec`、`code-review`、`improve-codebase-architecture` 等技能需要宿主支持子 agent。
-- 交付时说明实际验证结果，以及未完成或未验证的部分和原因。有代码改动时另报领域文档变化和本次改动统计，按需调用 `retro` 复盘。
+- 遇阻时先在授权范围内尝试其他可行方法。缺少必需技能或仍受阻时，说明原因，继续完成独立任务。改变交付目标前先征得用户同意。
+- 交付时说明验证结果、未完成或未验证的部分及原因。有代码改动时汇报本次改动统计，仅在词汇表或 ADR 有变化时说明变更要点，按需调用 `retro` 复盘。
