@@ -109,3 +109,7 @@ npx skills add lizhian/auto-matt --skill auto-matt
 - 各环节按原技能和宿主、项目的协作规则执行。`implement-spec`、`code-review`、`improve-codebase-architecture` 等技能需要宿主支持子 agent。
 - 遇阻时先在授权范围内尝试其他可行方法。缺少必需技能或仍受阻时，说明原因，继续完成独立任务。改变交付目标前先征得用户同意。
 - 交付时说明验证结果、未完成或未验证的部分及原因。有代码改动时汇报本次改动统计，仅在词汇表或 ADR 有变化时说明变更要点，按需调用 `retro` 复盘。
+
+## License
+
+[MITNC-1.0](LICENSE)
