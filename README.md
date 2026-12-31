@@ -84,6 +84,12 @@ npx skills add lizhian/auto-matt --skill auto-matt
 
 也可以在 Codex 中请 `$skill-installer` 从仓库 `lizhian/auto-matt` 安装 `skills/auto-matt`。
 
+如果希望先讨论需求和设计，再审阅完整开发计划，确认后才开始实施，可单独安装 [grill-to-plan](skills/grill-to-plan/SKILL.md)。
+
+```sh
+npx skills add lizhian/auto-matt --skill grill-to-plan
+```
+
 ## 在不同客户端使用 codex-plan
 
 [codex-plan](skills/codex-plan/SKILL.md) 将 Codex 的只读规划流程封装成可手动调用的 [Agent Skill](https://agentskills.io/specification)。它先调查现状，只追问查不到且会实质改变方案的问题。计划说明目标、关键依据、交付物和边界，并为每个核心目标给出检查方法和通过条件。文件权限由客户端控制。
