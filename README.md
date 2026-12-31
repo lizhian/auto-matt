@@ -90,6 +90,12 @@ npx skills add lizhian/auto-matt --skill auto-matt
 npx skills add lizhian/auto-matt --skill grill-to-plan
 ```
 
+如果希望将 Spec 保存在项目中，可安装 [grill-to-spec](skills/grill-to-spec/SKILL.md)。访谈并确认测试边界后，该技能调用 `to-spec` 生成中文 Spec，默认保存到 `docs/specs/<功能名>.md`，并在对话中展示全文。修订时更新同一文件。只有明确要求时才发布到 Issue 跟踪器，确认实施后才开始开发。
+
+```sh
+npx skills add lizhian/auto-matt --skill grill-to-spec
+```
+
 ## 在不同客户端使用 codex-plan
 
 [codex-plan](skills/codex-plan/SKILL.md) 将 Codex 的只读规划流程封装成可手动调用的 [Agent Skill](https://agentskills.io/specification)。它先调查现状，只追问查不到且会实质改变方案的问题。计划说明目标、关键依据、交付物和边界，并为每个核心目标给出检查方法和通过条件。文件权限由客户端控制。
