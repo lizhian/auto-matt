@@ -8,9 +8,9 @@ description: 用 Grilling 追问需求和设计，生成开发计划，待用户
 
 ## 1. 用 Grilling 问清需求和设计
 
-只检查项目根目录。存在 `GLOSSARY.md` 或 `GLOSSARY-MAP.md` 任一文件，调用 `grill-with-docs`，否则调用 `grill-me`。若技能入口仅做转发，前者使用 `grilling` 和 `domain-modeling`，后者使用 `grilling`。
+直接调用 `grilling`。仅当项目根目录存在 `GLOSSARY.md` 或 `GLOSSARY-MAP.md` 时，同时调用 `domain-modeling`。
 
-按所选技能分轮追问。能查证的事实自行查清。每轮一起问完前提已确定的独立问题，给出推荐答案和理由。等用户回答后再追问由此产生的新问题。没有待解决的问题时，直接生成开发计划。
+按 `grilling` 分轮追问。能查证的事实自行查清。每轮一起问完前提已确定的独立问题，给出推荐答案和理由。等用户回答后再追问由此产生的新问题。没有待解决的问题时，直接生成开发计划。
 
 **访谈和修订追问**时，有可用的用户提问工具就调用该工具。否则按 `grilling` 的格式在对话中提问，多题用 `---` 分隔。
 
@@ -18,7 +18,7 @@ description: 用 Grilling 追问需求和设计，生成开发计划，待用户
 >
 > ➡️ 推荐答案及理由
 
-**确认实施前保持只读。** 唯一例外是 `grill-with-docs` 可在访谈中按其规则创建或更新领域术语表（`GLOSSARY.md`）和架构决策记录（`docs/adr/*.md`），只记录已确认的结论。多领域项目按 `GLOSSARY-MAP.md` 定位，映射表本身只读。
+**确认实施前保持只读。** 唯一例外是 `domain-modeling` 可在访谈中按其规则创建或更新领域术语表（`GLOSSARY.md`）和架构决策记录（`docs/adr/*.md`），只记录已确认的结论。多领域项目按 `GLOSSARY-MAP.md` 定位，映射表本身只读。
 
 ## 2. 展示完整开发计划
 
